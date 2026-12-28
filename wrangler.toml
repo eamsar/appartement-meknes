@@ -1,6 +1,13 @@
 name = "appartement-meknes"
-pages_build_output_dir = "."
+main = "./src/index.js"
+compatibility_date = "2026-12-28"
 
 [[kv_namespaces]]
 binding = "APARTMENT_KV"
 id = "4c6917b40e61436bb0994ac250d90132"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"

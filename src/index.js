@@ -19,7 +19,7 @@ function hasKV(env) {
     && typeof env.APARTMENT_KV.put === "function";
 }
 
-export async function onRequestGet({ env }) {
+async function getData(env) {
   if (!hasKV(env)) {
     return jsonResponse({ error: "APARTMENT_KV is not configured." }, 503);
   }
@@ -33,7 +33,7 @@ export async function onRequestGet({ env }) {
   }
 }
 
-export async function onRequestPost({ request, env }) {
+async function saveData(request, env) {
   if (!hasKV(env)) {
     return jsonResponse({ error: "APARTMENT_KV is not configured." }, 503);
   }
@@ -81,3 +81,31 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ error: "Unable to save apartment data." }, 500);
   }
 }
+
+function methodNotAllowed(allow) {
+  return new Response("Method Not Allowed", {
+    status: 405,
+    headers: { Allow: allow },
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+
+    if (pathname === "/api/data") {
+      if (request.method === "GET") return getData(env);
+      if (request.method === "POST") return saveData(request, env);
+      return methodNotAllowed("GET, POST");
+    }
+
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return methodNotAllowed("GET, HEAD");
+    }
+    if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") {
+      return new Response("Static assets are not configured.", { status: 503 });
+    }
+
+    return env.ASSETS.fetch(new Request(new URL("/index.html", request.url), request));
+  },
+};
